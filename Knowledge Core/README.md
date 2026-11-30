@@ -13,7 +13,7 @@ Mulai dari dokumen berikut:
 | [chat-feature/Appflow.md](./chat-feature/Appflow.md) | Alur utama dan kondisi gagal Blind Chat |
 | [chat-feature/UI_UX_Design.md](./chat-feature/UI_UX_Design.md) | Perilaku antarmuka dan copy |
 | [chat-feature/Implementation_Plan.md](./chat-feature/Implementation_Plan.md) | Tahapan implementasi dan definition of done |
-| [website-flow.html](./website-flow.html) | Peta visual; salinannya disajikan sebagai `/flow.html` |
+| [website-flow.html](../docs/website-flow.html) | Peta visual; salinannya disajikan sebagai `/flow.html` |
 
 ## Aturan pemeliharaan
 

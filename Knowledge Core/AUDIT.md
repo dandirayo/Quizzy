@@ -1,7 +1,7 @@
 # Audit repositori Quizzy
 
 Tanggal pemeriksaan: 1 November 2026  
-Ruang lingkup: seluruh `docs/`, konfigurasi build/deploy, route, data layer, migrasi Supabase, engine kuis, mini-game, dan prototipe Blind Chat.
+Ruang lingkup: seluruh `Knowledge Core/`, `docs/`, konfigurasi build/deploy, route, data layer, migrasi Supabase, engine kuis, mini-game, dan prototipe Blind Chat.
 
 ## Kesimpulan
 

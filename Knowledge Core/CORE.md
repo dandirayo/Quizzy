@@ -47,12 +47,14 @@ Quizzy/
 │   ├── Dockerfile
 │   ├── docker-compose.yml
 │   └── nginx.conf
-└── docs/
+├── docs/
+│   └── website-flow.html
+└── Knowledge Core/
     ├── README.md
     ├── AUDIT.md
     ├── CORE.md
+    ├── IDEA.md
     ├── Panduan_Lokal_ke_VPS.md
-    ├── website-flow.html
     └── chat-feature/
 ```
 
