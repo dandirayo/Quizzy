@@ -82,11 +82,11 @@
 /* Dilemma Card */
 .dilemmaCard {
   background: var(--card);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 2rem 1.75rem;
   width: 100%;
   border: 1px solid var(--border);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-md);
   text-align: center;
 }
 

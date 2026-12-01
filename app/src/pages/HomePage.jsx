@@ -21,12 +21,6 @@ const HomePage = () => {
           <h1 className={styles.title}>
             Quizzy &mdash; <span className={styles.gradientText}>Kenali Dirimu</span>
           </h1>
-          
-          <div className={styles.miniGamesBtnContainer}>
-            <Link to="/games" className={styles.miniGamesHeroBtn}>
-              <span className={styles.miniGamesHeroBtnEmoji}>🎮</span> Mini Games
-            </Link>
-          </div>
         </div>
         
         <p className={styles.subtitle}>

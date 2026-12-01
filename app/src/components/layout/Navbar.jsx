@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { isSoundEnabled, setSoundEnabled, playClickSound } from '../../utils/sound';
 import styles from './Navbar.module.css';
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const [soundOn, setSoundOn] = useState(() => isSoundEnabled());
   const [mobileOpen, setMobileOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -20,14 +24,23 @@ const Navbar = () => {
     navigate('/');
   };
 
+  const handleToggleSound = () => {
+    const next = !soundOn;
+    setSoundEnabled(next);
+    setSoundOn(next);
+    if (next) {
+      playClickSound();
+    }
+  };
+
   return (
     <>
       <nav className={styles.navbar}>
         <div className={styles.container}>
-          {/* Brand Logo */}
+          {/* Brand Logo with Left-to-Right Hover Animation */}
           <div className={styles.left}>
             <Link to={isAuthenticated ? "/dashboard" : "/"} className={styles.logo} onClick={() => setMobileOpen(false)}>
-              <span className={styles.logoIcon}>🧠</span>
+              <span className={styles.logoIcon} aria-hidden="true">🧠</span>
               <span className={styles.logoText}>Quizzy</span>
             </Link>
           </div>
@@ -67,40 +80,64 @@ const Navbar = () => {
             </NavLink>
           </div>
 
-          {/* Right Area (Desktop Auth & Mobile Toggle) */}
+          {/* Right Area (Theme & Sound Toggles, Desktop Auth, Mobile Menu) */}
           <div className={styles.right}>
+            <div className={styles.utilityControls}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'Beralih ke Light Mode' : 'Beralih ke Dark Mode'}
+                title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+              >
+                <span className={styles.iconSymbol} aria-hidden="true">
+                  {theme === 'dark' ? '☀️' : '🌙'}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`${styles.iconBtn} ${!soundOn ? styles.iconBtnMuted : ''}`}
+                onClick={handleToggleSound}
+                data-silent="true"
+                aria-label={soundOn ? 'Matikan suara klik' : 'Nyalakan suara klik'}
+                title={soundOn ? 'Suara Klik: Aktif' : 'Suara Klik: Mati'}
+              >
+                <span className={styles.iconSymbol} aria-hidden="true">
+                  {soundOn ? '🔊' : '🔇'}
+                </span>
+              </button>
+            </div>
+
             {isAuthenticated && user ? (
               <div className={`${styles.userMenu} ${styles.desktopOnly}`}>
                 <Link to="/profile" className={styles.userProfileLink}>
                   <img
                     src={user.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.username}`}
                     alt={user.display_name}
-                    style={{ width: '30px', height: '30px', borderRadius: '50%', background: 'var(--card2)' }}
+                    className={styles.userAvatar}
                   />
                   <span className={styles.username}>@{user.username}</span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="btn btn-secondary"
-                  style={{ padding: '6px 12px', fontSize: '0.8rem', minHeight: '34px' }}
+                  className={`btn btn-secondary ${styles.navActionBtn}`}
                 >
                   Keluar
                 </button>
               </div>
             ) : (
-              <div className={styles.desktopOnly} style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
+              <div className={`${styles.authActions} ${styles.desktopOnly}`}>
                 <Link
                   to="/login"
-                  className="btn btn-secondary"
-                  style={{ padding: '6px 14px', fontSize: '0.85rem', minHeight: '34px' }}
+                  className={`btn btn-secondary ${styles.navActionBtn}`}
                 >
                   Masuk
                 </Link>
                 <Link
                   to="/register"
-                  className="btn btn-primary"
-                  style={{ padding: '6px 14px', fontSize: '0.85rem', minHeight: '34px' }}
+                  className={`btn btn-primary ${styles.navActionBtn}`}
                 >
                   Daftar ✨
                 </Link>
@@ -175,33 +212,32 @@ const Navbar = () => {
                 <img
                   src={user.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${user.username}`}
                   alt={user.display_name}
-                  style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'var(--card2)' }}
+                  className={styles.mobileAvatar}
                 />
                 <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.95rem' }}>{user.display_name}</div>
-                  <div style={{ color: 'var(--accent2)', fontSize: '0.8rem' }}>@{user.username}</div>
+                  <div className={styles.mobileDisplayName}>{user.display_name}</div>
+                  <div className={styles.mobileUsername}>@{user.username}</div>
                 </div>
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.25rem' }}>
-                <Link to="/profile" className="btn btn-secondary" style={{ flex: 1, fontSize: '0.85rem' }}>
+              <div className={styles.mobileAuthRow}>
+                <Link to="/profile" className="btn btn-secondary" style={{ flex: 1 }}>
                   Lihat Profil
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="btn btn-secondary"
-                  style={{ color: '#f87171', fontSize: '0.85rem' }}
+                  className={`btn btn-secondary ${styles.logoutDangerBtn}`}
                 >
                   Keluar
                 </button>
               </div>
             </>
           ) : (
-            <div style={{ display: 'flex', gap: '0.75rem' }}>
-              <Link to="/login" className="btn btn-secondary" style={{ flex: 1, textAlign: 'center' }}>
+            <div className={styles.mobileAuthRow}>
+              <Link to="/login" className="btn btn-secondary" style={{ flex: 1 }}>
                 Masuk
               </Link>
-              <Link to="/register" className="btn btn-primary" style={{ flex: 1, textAlign: 'center' }}>
+              <Link to="/register" className="btn btn-primary" style={{ flex: 1 }}>
                 Daftar ✨
               </Link>
             </div>

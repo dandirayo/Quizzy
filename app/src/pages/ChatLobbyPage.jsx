@@ -62,17 +62,7 @@ export default function ChatLobbyPage() {
         </div>
 
         {/* Notice of Experimental / Simulation Mode */}
-        <div style={{
-          background: 'rgba(124, 58, 237, 0.1)',
-          border: '1px solid rgba(124, 58, 237, 0.25)',
-          borderRadius: '10px',
-          padding: '0.75rem 1rem',
-          fontSize: '0.85rem',
-          color: '#c4b5fd',
-          marginBottom: '1.25rem',
-          textAlign: 'center',
-          lineHeight: '1.4'
-        }}>
+        <div className={styles.simNotice}>
           💡 <strong>Mode Simulasi AI Bot:</strong> Fitur obrolan saat ini menjalankan simulasi interaktif untuk menguji alur percakapan sebelum server real-time multiplayer diluncurkan.
         </div>
 

@@ -17,7 +17,7 @@
   padding: 1rem 1.25rem;
   background: var(--card);
   border-bottom: 1px solid var(--border);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-sm);
   z-index: 10;
 }
 

@@ -1,9 +1,10 @@
 .pageContainer {
   min-height: 100vh;
-  background-color: #0f0f1a;
+  background-color: var(--bg);
   display: flex;
   flex-direction: column;
   align-items: center;
+  transition: background-color 0.25s ease;
 }
 
 .topNav {
@@ -14,23 +15,28 @@
 }
 
 .backLink {
-  color: #94a3b8;
+  color: var(--muted);
   text-decoration: none;
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-size: var(--text-sm);
+  font-weight: 600;
   display: inline-flex;
   align-items: center;
-  transition: color 0.2s;
+  gap: 0.35rem;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
 }
 
 .backLink:hover {
-  color: #f1f5f9;
+  color: var(--text);
+  background-color: var(--card2);
+  transform: translateX(-3px);
 }
 
 .quizWrapper {
   width: 100%;
   max-width: 720px;
   flex: 1;
-  background-color: #0f0f1a; /* match background */
+  background-color: var(--bg);
   position: relative;
 }

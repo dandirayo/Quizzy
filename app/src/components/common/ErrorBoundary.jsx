@@ -35,30 +35,30 @@ export class ErrorBoundary extends React.Component {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#0f0f1a',
-          color: '#f0f0f5',
-          fontFamily: 'system-ui, sans-serif',
+          background: 'var(--bg, #0f0f1a)',
+          color: 'var(--text, #f0f0f5)',
+          fontFamily: 'var(--font-sans, system-ui, sans-serif)',
           padding: '2rem'
         }}>
           <div style={{
             maxWidth: '480px',
-            background: '#1a1a2e',
-            border: '1px solid #2d2d47',
+            background: 'var(--card, #1a1a2e)',
+            border: '1px solid var(--border, #2d2d47)',
             borderRadius: '16px',
             padding: '2.5rem 2rem',
             textAlign: 'center',
-            boxShadow: '0 12px 36px rgba(0,0,0,0.4)'
+            boxShadow: 'var(--shadow-lg, 0 12px 36px rgba(0,0,0,0.4))'
           }}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🛡️</div>
             <h2 style={{ fontSize: '1.4rem', marginBottom: '0.75rem' }}>Terjadi Kesalahan Tampilan</h2>
-            <p style={{ color: '#9a9ab0', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1.75rem' }}>
+            <p style={{ color: 'var(--muted, #9a9ab0)', fontSize: '0.9rem', lineHeight: '1.5', marginBottom: '1.75rem' }}>
               Aplikasi mengalami kendala teknis sementara. Sesi kamu tetap aman. Silakan muat ulang atau pulihkan aplikasi.
             </p>
             <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
               <button
                 onClick={this.handleReload}
                 style={{
-                  background: '#8b5cf6',
+                  background: 'var(--accent, #8b5cf6)',
                   color: '#fff',
                   border: 'none',
                   borderRadius: '10px',
@@ -72,9 +72,9 @@ export class ErrorBoundary extends React.Component {
               <button
                 onClick={this.handleReset}
                 style={{
-                  background: '#20203a',
-                  color: '#c8c8dc',
-                  border: '1px solid #2d2d47',
+                  background: 'var(--card2, #20203a)',
+                  color: 'var(--soft, #c8c8dc)',
+                  border: '1px solid var(--border, #2d2d47)',
                   borderRadius: '10px',
                   padding: '10px 18px',
                   cursor: 'pointer'

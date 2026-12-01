@@ -174,15 +174,15 @@ const FriendsPage = () => {
       {/* Storage Mode Information Banner */}
       {!storageMode.isCloud && (
         <div style={{
-          background: 'rgba(59, 130, 246, 0.1)',
-          border: '1px solid rgba(59, 130, 246, 0.25)',
+          background: 'var(--info-bg)',
+          border: '1px solid var(--info-border)',
           borderRadius: '12px',
           padding: '0.85rem 1.25rem',
-          fontSize: '0.85rem',
-          color: '#93c5fd',
+          fontSize: '0.875rem',
+          color: 'var(--info-text)',
           marginBottom: '1.5rem',
           textAlign: 'center',
-          lineHeight: '1.45'
+          lineHeight: '1.5'
         }}>
           💾 <strong>Mode Penyimpanan Browser:</strong> Akun dan hasil kuis tersimpan di browser perangkat ini. Untuk menghubungkan antar teman di berbagai perangkat secara online, Anda dapat menyambungkan Supabase.
         </div>
@@ -191,12 +191,13 @@ const FriendsPage = () => {
       {msg && (
         <div className="fade-up" style={{
           padding: '0.75rem 1.25rem',
-          background: msg.startsWith('⚠️') ? 'rgba(239, 68, 68, 0.15)' : 'rgba(34, 197, 94, 0.15)',
-          border: msg.startsWith('⚠️') ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid rgba(34, 197, 94, 0.3)',
+          background: msg.startsWith('⚠️') ? 'var(--danger-bg)' : 'var(--success-bg)',
+          border: msg.startsWith('⚠️') ? '1px solid var(--danger-border)' : '1px solid var(--success-border)',
           borderRadius: '10px',
-          color: msg.startsWith('⚠️') ? '#f87171' : '#4ade80',
+          color: msg.startsWith('⚠️') ? 'var(--danger-text)' : 'var(--success-text)',
           marginBottom: '1.5rem',
-          textAlign: 'center'
+          textAlign: 'center',
+          fontWeight: 600
         }}>
           {msg}
         </div>
@@ -361,7 +362,7 @@ const FriendsPage = () => {
                       type="button"
                       onClick={() => handleRemoveFriend(friend.friendshipId)}
                       className="btn btn-secondary"
-                      style={{ color: '#f87171' }}
+                      style={{ color: 'var(--danger-text)' }}
                       title="Hapus teman"
                     >
                       ✕

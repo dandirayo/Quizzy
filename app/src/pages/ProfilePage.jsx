@@ -160,12 +160,13 @@ const ProfilePage = () => {
       {msg && (
         <div className="fade-up" style={{
           padding: '0.75rem 1.25rem',
-          background: 'rgba(34, 197, 94, 0.15)',
-          border: '1px solid rgba(34, 197, 94, 0.3)',
+          background: 'var(--success-bg)',
+          border: '1px solid var(--success-border)',
           borderRadius: '10px',
-          color: '#4ade80',
+          color: 'var(--success-text)',
           marginBottom: '1.5rem',
-          textAlign: 'center'
+          textAlign: 'center',
+          fontWeight: 600
         }}>
           {msg}
         </div>
@@ -213,12 +214,12 @@ const ProfilePage = () => {
                 )}
 
                 {friendStatus === 'friends' && (
-                  <span style={{ fontSize: '0.85rem', color: '#4ade80', padding: '8px 12px', background: 'rgba(34, 197, 94, 0.1)', borderRadius: '8px' }}>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--success-text)', padding: '8px 12px', background: 'var(--success-bg)', borderRadius: '8px' }}>
                     ✓ Berteman
                   </span>
                 )}
                 {friendStatus === 'outgoing' && (
-                  <span style={{ fontSize: '0.85rem', color: '#eab308', padding: '8px 12px', background: 'rgba(234, 179, 8, 0.1)', borderRadius: '8px' }}>
+                  <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--warning-text)', padding: '8px 12px', background: 'var(--warning-bg)', borderRadius: '8px' }}>
                     ⏳ Permintaan Dikirim
                   </span>
                 )}

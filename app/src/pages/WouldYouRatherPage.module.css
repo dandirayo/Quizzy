@@ -154,16 +154,22 @@
 }
 
 .funFact {
-  margin-top: 2rem;
-  background-color: var(--soft);
-  padding: 1.5rem;
-  border-radius: 0.5rem;
-  animation: fadeIn 0.5s ease;
+  margin-top: 1.75rem;
+  background-color: var(--card2);
+  border: 1px solid var(--border);
+  padding: 1.35rem 1.5rem;
+  border-radius: var(--radius-md);
+  text-align: left;
+  color: var(--soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  animation: fadeIn 0.4s ease;
 }
 
 .funFact h3 {
   color: var(--accent2);
-  margin-bottom: 0.5rem;
+  font-size: var(--text-base);
+  margin-bottom: 0.45rem;
 }
 
 .navigation {

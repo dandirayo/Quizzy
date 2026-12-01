@@ -113,10 +113,10 @@ export default function GuessPersonalityPage() {
             <div style={{
               margin: '0.75rem auto 1rem',
               padding: '0.5rem 1rem',
-              background: 'rgba(34, 197, 94, 0.15)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
+              background: 'var(--success-bg)',
+              border: '1px solid var(--success-border)',
               borderRadius: '8px',
-              color: '#4ade80',
+              color: 'var(--success-text)',
               fontSize: '0.85rem',
               maxWidth: '320px'
             }}>
