@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { getStorageMode } from '../services/db';
+import { ensurePresenterDemoAccount, generateDemoCommunity, countDemoProfiles } from '../utils/demoGenerator';
 import styles from './LoginPage.module.css';
 
 const LoginPage = () => {
@@ -8,7 +10,9 @@ const LoginPage = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [demoLoading, setDemoLoading] = useState(false);
   const { login, loginWithGoogle, loading } = useAuth();
+  const storageMode = getStorageMode();
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from?.pathname || '/dashboard';
@@ -21,6 +25,23 @@ const LoginPage = () => {
       navigate(from, { replace: true });
     } catch (err) {
       setErrorMsg(err.message || 'Login gagal. Periksa username/email dan password.');
+    }
+  };
+
+  const handleDemoQuickLogin = async () => {
+    setErrorMsg('');
+    setDemoLoading(true);
+    try {
+      if (countDemoProfiles() === 0) {
+        await generateDemoCommunity();
+      }
+      const { emailOrUsername: demoUser, password: demoPass } = await ensurePresenterDemoAccount();
+      await login(demoUser, demoPass);
+      navigate('/friends', { replace: true });
+    } catch (err) {
+      setErrorMsg(err.message || 'Gagal masuk ke akun demo presentasi.');
+    } finally {
+      setDemoLoading(false);
     }
   };
 
@@ -97,6 +118,29 @@ const LoginPage = () => {
           <span className={styles.googleIcon}>G</span>
           Masuk dengan Google
         </button>
+
+        {!storageMode.isCloud && (
+          <div className={styles.demoSection}>
+            <div className={styles.demoHeader}>
+              <span className={styles.demoIcon}>🎭</span>
+              <div>
+                <div className={styles.demoTitle}>Mode Demo Presentasi (Cache Browser)</div>
+                <div className={styles.demoSubtitle}>
+                  Masuk 1-klik sebagai @presenter_quizzy lengkap dengan profil komunitas demo & hasil kuis.
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleDemoQuickLogin}
+              className="btn btn-secondary"
+              style={{ width: '100%' }}
+              disabled={loading || demoLoading}
+            >
+              {demoLoading ? 'Menyiapkan Data Demo...' : '🚀 Masuk Cepat & Generate Demo'}
+            </button>
+          </div>
+        )}
 
         <p className={styles.registerPrompt}>
           Belum punya akun?{' '}

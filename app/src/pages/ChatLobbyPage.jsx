@@ -1,14 +1,18 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import { getAllUsers, getUserQuizResults, getRecentChatRooms } from '../services/db';
 import styles from './ChatLobbyPage.module.css';
 
 export default function ChatLobbyPage() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [isSearching, setIsSearching] = useState(false);
   const [targetMbti, setTargetMbti] = useState('ANY');
   const [searchTime, setSearchTime] = useState(0);
+  const [recentRooms] = useState(() => getRecentChatRooms());
 
-  // Simulasi Matchmaking dengan AI Bot interaktif
+  // Simulasi Matchmaking dengan profil demo lokal (jika ada) atau AI Bot interaktif
   useEffect(() => {
     let timer;
     let matchTimer;
@@ -18,21 +22,45 @@ export default function ChatLobbyPage() {
         setSearchTime(prev => prev + 1);
       }, 1000);
 
-      const randomMatchTime = Math.floor(Math.random() * 2000) + 1200;
-      matchTimer = setTimeout(() => {
+      const randomMatchTime = Math.floor(Math.random() * 1400) + 1000;
+      matchTimer = setTimeout(async () => {
+        const localUsers = await getAllUsers(user?.id);
+        let matchedProfile = null;
+        let matchedMbti = null;
+
+        if (localUsers.length > 0) {
+          const candidates = [];
+          for (const u of localUsers) {
+            const res = await getUserQuizResults(u.id);
+            const mbtiRes = res.find(r => r.quiz_id === 'mbti');
+            const mbtiCode = mbtiRes?.dominant_result || 'INTJ';
+            candidates.push({ user: u, mbti: mbtiCode });
+          }
+          const exact = targetMbti === 'ANY'
+            ? candidates
+            : candidates.filter(c => c.mbti === targetMbti);
+          const pool = exact.length > 0 ? exact : candidates;
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          if (pick) {
+            matchedProfile = pick.user;
+            matchedMbti = pick.mbti;
+          }
+        }
+
         const fakeRoomId = 'sim-' + Math.random().toString(36).substring(2, 9);
         const randomMbti = ['INTJ', 'ENFP', 'INFJ', 'ENTP', 'INFP', 'ISFJ'][Math.floor(Math.random() * 6)];
-        const partnerMbti = targetMbti === 'ANY' ? randomMbti : targetMbti;
-        
-        navigate(`/chat/${fakeRoomId}`, { 
-          state: { 
-            partnerMbti, 
+        const partnerMbti = matchedMbti || (targetMbti === 'ANY' ? randomMbti : targetMbti);
+
+        navigate(`/chat/${fakeRoomId}`, {
+          state: {
+            partnerMbti,
             partnerName: 'Anonim (' + partnerMbti + ')',
-            revealedName: `Quizzy Bot ${partnerMbti}`,
-            revealedUsername: `quizzy_bot_${partnerMbti.toLowerCase()}`,
-            revealedAvatar: '🤖',
+            revealedName: matchedProfile ? matchedProfile.display_name : `Quizzy Bot ${partnerMbti}`,
+            revealedUsername: matchedProfile ? matchedProfile.username : `quizzy_bot_${partnerMbti.toLowerCase()}`,
+            revealedAvatar: matchedProfile ? (matchedProfile.avatar_url || '🤖') : '🤖',
+            hasLocalProfile: Boolean(matchedProfile),
             isSimulation: true
-          } 
+          }
         });
       }, randomMatchTime);
     }
@@ -41,7 +69,7 @@ export default function ChatLobbyPage() {
       clearInterval(timer);
       clearTimeout(matchTimer);
     };
-  }, [isSearching, targetMbti, navigate]);
+  }, [isSearching, targetMbti, navigate, user?.id]);
 
   const handleStartSearch = () => {
     setIsSearching(true);
@@ -129,6 +157,29 @@ export default function ChatLobbyPage() {
             >
               Batal
             </button>
+          </div>
+        )}
+
+        {recentRooms.length > 0 && (
+          <div className={styles.recentSection}>
+            <h3>💬 Riwayat Obrolan di Browser ({recentRooms.length})</h3>
+            <div className={styles.recentList}>
+              {recentRooms.slice(0, 5).map(room => {
+                const lastMsg = room.messages[room.messages.length - 1];
+                const title = room.partnerRevealed
+                  ? `${room.revealedName} (@${room.revealedUsername})`
+                  : (room.partnerName || `Anonim (${room.partnerMbti})`);
+                return (
+                  <Link key={room.roomId} to={`/chat/${room.roomId}`} className={styles.recentItem}>
+                    <div className={styles.recentMeta}>
+                      <span className={styles.recentTitle}>{title}</span>
+                      <span className={styles.recentPreview}>{lastMsg?.text}</span>
+                    </div>
+                    <span className={styles.recentBadge}>{room.partnerMbti}</span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         )}
 

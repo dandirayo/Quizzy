@@ -28,6 +28,72 @@
 .headerRight {
   display: flex;
   justify-content: flex-end;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.partnerAvatarImg {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+  background: var(--card2);
+  margin-bottom: 0.2rem;
+}
+
+.messageAvatarImg {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.btnProfileLink {
+  background: var(--notice-bg);
+  color: var(--accent-text);
+  border: 1px solid var(--notice-border);
+  border-radius: 99px;
+  padding: 0.42rem 0.9rem;
+  font-weight: 700;
+  font-size: var(--text-xs);
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+  white-space: nowrap;
+}
+
+.btnProfileLink:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.btnClear {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.btnClear:hover {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+}
+
+.typingBubble {
+  font-style: italic;
+  color: var(--muted);
 }
 
 .headerCenter {

@@ -213,6 +213,14 @@ const ProfilePage = () => {
                   </Link>
                 )}
 
+                <Link
+                  to={`/chat/dm-${profileUser.username}`}
+                  className="btn btn-secondary"
+                  style={{ fontSize: '0.85rem' }}
+                >
+                  💬 Chat Bareng
+                </Link>
+
                 {friendStatus === 'friends' && (
                   <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--success-text)', padding: '8px 12px', background: 'var(--success-bg)', borderRadius: '8px' }}>
                     ✓ Berteman

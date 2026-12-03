@@ -1,7 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { getFriendships, sendFriendRequest, respondFriendRequest, removeFriend, searchUsers, getAllUsers, getStorageMode } from '../services/db';
+import {
+  generateDemoCommunity,
+  generateRandomDemoProfile,
+  clearDemoData,
+  countDemoProfiles
+} from '../utils/demoGenerator';
 import styles from './FriendsPage.module.css';
 
 const FriendsPage = () => {
@@ -18,8 +24,16 @@ const FriendsPage = () => {
   const [msg, setMsg] = useState('');
   const [suggestions, setSuggestions] = useState([]);
   const [publicMembers, setPublicMembers] = useState([]);
+  const [demoCount, setDemoCount] = useState(() => countDemoProfiles());
+  const [demoBusy, setDemoBusy] = useState(false);
 
-  const loadData = async () => {
+  const refreshPublicMembers = useCallback(async () => {
+    const users = await getAllUsers(null);
+    setPublicMembers(users.slice(0, 12));
+    setDemoCount(countDemoProfiles());
+  }, []);
+
+  const loadData = useCallback(async () => {
     if (!user) return;
     try {
       const data = await getFriendships(user.id);
@@ -33,25 +47,76 @@ const FriendsPage = () => {
         !data.outgoing.some(f => f.id === u.id)
       );
       setSuggestions(notConnected);
+      setDemoCount(countDemoProfiles());
     } catch (err) {
       console.error('Failed to load friendships', err);
     }
-  };
+  }, [user]);
 
   // For guests: load registered community members dynamically
   useEffect(() => {
     if (!isAuthenticated) {
-      getAllUsers(null).then(users => {
-        setPublicMembers(users.slice(0, 6));
-      });
+      refreshPublicMembers();
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, refreshPublicMembers]);
 
   useEffect(() => {
     if (isAuthenticated && user) {
       loadData();
     }
-  }, [isAuthenticated, user]);
+  }, [isAuthenticated, user, loadData]);
+
+  const showToast = (text) => {
+    setMsg(text);
+    setTimeout(() => setMsg(''), 3500);
+  };
+
+  const handleGenerateCommunity = async () => {
+    setDemoBusy(true);
+    try {
+      const { addedCount, totalDemo } = await generateDemoCommunity();
+      setDemoCount(totalDemo);
+      if (isAuthenticated) {
+        await loadData();
+      } else {
+        await refreshPublicMembers();
+      }
+      showToast(
+        addedCount > 0
+          ? `✨ ${addedCount} profil komunitas demo (lengkap hasil kuis) berhasil dibuat di cache browser!`
+          : `✅ ${totalDemo} profil demo sudah aktif di komunitas.`
+      );
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
+  const handleGenerateRandom = async () => {
+    setDemoBusy(true);
+    try {
+      const created = await generateRandomDemoProfile();
+      if (isAuthenticated) {
+        await loadData();
+      } else {
+        await refreshPublicMembers();
+      }
+      showToast(`🎲 Profil acak baru dibuat: ${created.display_name} (@${created.username})!`);
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
+  const handleResetDemo = async () => {
+    const removed = clearDemoData(user?.id);
+    if (isAuthenticated) {
+      await loadData();
+    } else {
+      await refreshPublicMembers();
+    }
+    setSearchResults([]);
+    setHasSearched(false);
+    showToast(`🗑️ ${removed} profil demo & riwayat chat demo telah dibersihkan.`);
+  };
 
   const handleSearch = async (e) => {
     if (e) e.preventDefault();
@@ -74,14 +139,17 @@ const FriendsPage = () => {
 
   const handleSendRequest = async (targetId) => {
     try {
-      await sendFriendRequest(user.id, targetId);
-      setMsg('Permintaan pertemanan berhasil dikirim! 🤝');
-      setTimeout(() => setMsg(''), 3000);
+      const res = await sendFriendRequest(user.id, targetId);
+      const isAutoAccepted = res?.status === 'accepted';
+      showToast(
+        isAutoAccepted
+          ? '🎉 Langsung terhubung dengan profil demo! Kamu bisa cek profil, bandingkan hasil, atau mulai chat.'
+          : 'Permintaan pertemanan berhasil dikirim! 🤝'
+      );
       loadData();
-      setSearchResults(prev => prev.map(u => u.id === targetId ? { ...u, isPending: true } : u));
+      setSearchResults(prev => prev.map(u => u.id === targetId ? { ...u, isPending: !isAutoAccepted } : u));
     } catch (err) {
-      setMsg('⚠️ ' + (err.message || 'Gagal mengirim permintaan'));
-      setTimeout(() => setMsg(''), 3000);
+      showToast('⚠️ ' + (err.message || 'Gagal mengirim permintaan'));
     }
   };
 
@@ -124,10 +192,66 @@ const FriendsPage = () => {
           </div>
         </div>
 
+        {/* Presentation Demo Generator Panel for Guests */}
+        {!storageMode.isCloud && (
+          <div className={`${styles.demoPanel} fade-up`}>
+            <div className={styles.demoPanelInfo}>
+              <h3>🎭 Mode Demo Presentasi (Cache Browser)</h3>
+              <p>
+                Generate profil komunitas contoh lengkap dengan hasil MBTI, Attachment, Big Five & RIASEC di browser ini untuk dieksplorasi atau diajak chat bareng!
+              </p>
+            </div>
+            <div className={styles.demoPanelActions}>
+              <button
+                type="button"
+                onClick={handleGenerateCommunity}
+                className="btn btn-primary"
+                disabled={demoBusy}
+              >
+                ✨ Generate 6 Profil Demo
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateRandom}
+                className="btn btn-secondary"
+                disabled={demoBusy}
+              >
+                🎲 +1 Profil Acak
+              </button>
+              {demoCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleResetDemo}
+                  className="btn btn-secondary"
+                  style={{ color: 'var(--danger-text)' }}
+                >
+                  🗑️ Reset Demo ({demoCount})
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {msg && (
+          <div className="fade-up" style={{
+            padding: '0.75rem 1.25rem',
+            background: msg.startsWith('⚠️') ? 'var(--danger-bg)' : 'var(--success-bg)',
+            border: msg.startsWith('⚠️') ? '1px solid var(--danger-border)' : '1px solid var(--success-border)',
+            borderRadius: '10px',
+            color: msg.startsWith('⚠️') ? 'var(--danger-text)' : 'var(--success-text)',
+            margin: '1.25rem auto 0',
+            maxWidth: '720px',
+            textAlign: 'center',
+            fontWeight: 600
+          }}>
+            {msg}
+          </div>
+        )}
+
         {/* Dynamic preview of actual registered community members */}
         {publicMembers.length > 0 ? (
           <section className={styles.suggestionsSection} style={{ marginTop: '2.5rem', width: '100%', maxWidth: '720px', marginInline: 'auto' }}>
-            <h3 className={styles.suggestionsTitle}>👀 Profil Anggota Komunitas Terdaftar</h3>
+            <h3 className={styles.suggestionsTitle}>👀 Profil Anggota Komunitas ({publicMembers.length})</h3>
             <div className={styles.friendsGrid}>
               {publicMembers.map((member) => (
                 <div key={member.id} className={styles.friendCard}>
@@ -146,7 +270,10 @@ const FriendsPage = () => {
                   <p className={styles.friendBio}>{member.bio || 'Penggemar refleksi diri Quizzy 🌱'}</p>
                   <div className={styles.friendActions}>
                     <Link to={`/profile/${member.username}`} className="btn btn-secondary" style={{ flex: 1 }}>
-                      Lihat Profil 📇
+                      Profil 📇
+                    </Link>
+                    <Link to={`/chat/dm-${member.username}`} className="btn btn-primary" style={{ flex: 1 }}>
+                      Chat 💬
                     </Link>
                   </div>
                 </div>
@@ -155,7 +282,7 @@ const FriendsPage = () => {
           </section>
         ) : (
           <div style={{ textAlign: 'center', marginTop: '2rem', color: 'var(--muted)', fontSize: '0.9rem' }}>
-            ✨ Jadilah anggota pertama yang mendaftar dan membagikan profil kepribadianmu di Quizzy!
+            ✨ Klik <strong>Generate 6 Profil Demo</strong> di atas atau daftar akun pertama untuk mulai mengeksplorasi komunitas Quizzy!
           </div>
         )}
       </div>
@@ -171,20 +298,43 @@ const FriendsPage = () => {
         </p>
       </header>
 
-      {/* Storage Mode Information Banner */}
+      {/* Storage Mode & Presentation Demo Generator Banner */}
       {!storageMode.isCloud && (
-        <div style={{
-          background: 'var(--info-bg)',
-          border: '1px solid var(--info-border)',
-          borderRadius: '12px',
-          padding: '0.85rem 1.25rem',
-          fontSize: '0.875rem',
-          color: 'var(--info-text)',
-          marginBottom: '1.5rem',
-          textAlign: 'center',
-          lineHeight: '1.5'
-        }}>
-          💾 <strong>Mode Penyimpanan Browser:</strong> Akun dan hasil kuis tersimpan di browser perangkat ini. Untuk menghubungkan antar teman di berbagai perangkat secara online, Anda dapat menyambungkan Supabase.
+        <div className={`${styles.demoPanel} fade-up`}>
+          <div className={styles.demoPanelInfo}>
+            <h3>🎭 Mode Lokal & Demo Presentasi (Cache Browser)</h3>
+            <p>
+              Data akun, riwayat kuis, teman, dan chat tersimpan otomatis di browser ini. Generate profil contoh untuk demo eksplorasi, perbandingan kecocokan, dan chat bareng!
+            </p>
+          </div>
+          <div className={styles.demoPanelActions}>
+            <button
+              type="button"
+              onClick={handleGenerateCommunity}
+              className="btn btn-primary"
+              disabled={demoBusy}
+            >
+              ✨ Generate 6 Profil Demo
+            </button>
+            <button
+              type="button"
+              onClick={handleGenerateRandom}
+              className="btn btn-secondary"
+              disabled={demoBusy}
+            >
+              🎲 +1 Profil Acak
+            </button>
+            {demoCount > 0 && (
+              <button
+                type="button"
+                onClick={handleResetDemo}
+                className="btn btn-secondary"
+                style={{ color: 'var(--danger-text)' }}
+              >
+                🗑️ Reset Demo ({demoCount})
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -355,6 +505,9 @@ const FriendsPage = () => {
                     <Link to={`/profile/${friend.username}`} className="btn btn-secondary">
                       Profil 📇
                     </Link>
+                    <Link to={`/chat/dm-${friend.username}`} className="btn btn-secondary">
+                      Chat 💬
+                    </Link>
                     <Link to={`/compare/${friend.username}`} className="btn btn-primary">
                       Bandingkan ⚡
                     </Link>
@@ -362,7 +515,7 @@ const FriendsPage = () => {
                       type="button"
                       onClick={() => handleRemoveFriend(friend.friendshipId)}
                       className="btn btn-secondary"
-                      style={{ color: 'var(--danger-text)' }}
+                      style={{ color: 'var(--danger-text)', flex: '0 0 auto', minWidth: '38px' }}
                       title="Hapus teman"
                     >
                       ✕

@@ -1,6 +1,7 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { getUserProfile, saveUserQuizResult, initLocalDb } from '../services/db';
+import { QUIZ_CATALOG } from '../data/quizCatalog';
 import { hashPassword, verifyPassword } from '../utils/crypto';
 import { safeJsonParse, sanitizeUser } from '../utils/helpers';
 
@@ -11,19 +12,8 @@ export const useAuth = () => useContext(AuthContext);
 const ACTIVE_USER_KEY = 'quizzy_active_user_session';
 const LOCAL_USERS_KEY = 'quizzy_db_users';
 
-// Whitelist of valid psychological quiz IDs that can be converted from guest sessions
-const VALID_QUIZ_IDS = [
-  'mbti',
-  'riasec',
-  'bigfive',
-  'love-style',
-  'attachment',
-  'work-style',
-  'social-battery',
-  'enneagram',
-  'disc',
-  'personality-core'
-];
+// Dynamically whitelist all valid psychological quiz IDs from catalog
+const VALID_QUIZ_IDS = Object.keys(QUIZ_CATALOG);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);

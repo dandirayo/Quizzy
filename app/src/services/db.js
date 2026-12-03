@@ -5,6 +5,7 @@ import { safeJsonParse, sanitizeUser, sanitizeSearchQuery } from '../utils/helpe
 const LS_USERS_KEY = 'quizzy_db_users';
 const LS_RESULTS_KEY = 'quizzy_db_quiz_results';
 const LS_FRIENDSHIPS_KEY = 'quizzy_db_friendships';
+const LS_CHAT_KEY = 'quizzy_db_chat_history';
 
 /**
  * Returns current storage mode info
@@ -406,11 +407,14 @@ export async function sendFriendRequest(requesterId, addresseeId) {
     throw new Error('Permintaan pertemanan sudah ada');
   }
 
+  // Auto-accept friend requests sent to generated demo profiles for smooth presentation flow
+  const isDemoTarget = String(addresseeId).startsWith('demo-');
+
   const newFriendship = {
     id: `friendship-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
     requester_id: requesterId,
     addressee_id: addresseeId,
-    status: 'pending',
+    status: isDemoTarget ? 'accepted' : 'pending',
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   };
@@ -465,4 +469,39 @@ export async function removeFriend(friendshipId) {
   friendships = friendships.filter(f => f.id !== friendshipId);
   localStorage.setItem(LS_FRIENDSHIPS_KEY, JSON.stringify(friendships));
   return true;
+}
+
+// ----------------------------------------------------
+// LOCAL CHAT HISTORY METHODS (Browser Cache)
+// ----------------------------------------------------
+
+export function getChatHistory(roomId) {
+  if (!roomId) return null;
+  const allChats = safeJsonParse(localStorage.getItem(LS_CHAT_KEY), {});
+  return allChats[roomId] || null;
+}
+
+export function saveChatHistory(roomId, payload) {
+  if (!roomId) return;
+  const allChats = safeJsonParse(localStorage.getItem(LS_CHAT_KEY), {});
+  allChats[roomId] = {
+    ...payload,
+    roomId,
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(LS_CHAT_KEY, JSON.stringify(allChats));
+}
+
+export function getRecentChatRooms() {
+  const allChats = safeJsonParse(localStorage.getItem(LS_CHAT_KEY), {});
+  return Object.values(allChats)
+    .filter(room => room && room.roomId && Array.isArray(room.messages) && room.messages.length > 0)
+    .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+}
+
+export function clearChatHistory(roomId) {
+  if (!roomId) return;
+  const allChats = safeJsonParse(localStorage.getItem(LS_CHAT_KEY), {});
+  delete allChats[roomId];
+  localStorage.setItem(LS_CHAT_KEY, JSON.stringify(allChats));
 }
