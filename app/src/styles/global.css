@@ -2,16 +2,16 @@
   /* Native browser UI theming */
   color-scheme: light dark;
 
-  /* Editorial Typography Pairing */
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  /* Consistent Geometric Sans Typography */
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.35rem;
-  --text-2xl: clamp(1.75rem, 3.2vw, 2.4rem);
-  --text-hero: clamp(2.4rem, 5.2vw, 3.85rem);
+  --text-2xl: clamp(1.65rem, 3vw, 2.25rem);
+  --text-hero: clamp(2rem, 4.6vw, 3.15rem);
 
   /* Radii — restrained, tactile */
   --radius-sm: 6px;
@@ -65,25 +65,25 @@
   color-scheme: light;
 }
 
-/* Dark Mode — Warm Charcoal & Sand (when OS prefers dark and no light override) */
+/* Dark Mode — Deep Midnight Slate (when OS prefers dark and no light override) */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #131210;
-    --card: #1c1b18;
-    --card2: #25231f;
-    --text: #f4f1ea;
-    --soft: #cbc5b9;
-    --muted: #969086;
-    --border: #33302a;
-    --divider: rgba(244, 241, 234, 0.08);
-    --hover-bg: rgba(244, 241, 234, 0.06);
-    --navbar-bg: rgba(19, 18, 16, 0.9);
+    --bg: #0c111d;
+    --card: #131b2e;
+    --card2: #1c263e;
+    --text: #f1f5f9;
+    --soft: #cbd5e1;
+    --muted: #94a3b8;
+    --border: #273452;
+    --divider: rgba(241, 245, 249, 0.08);
+    --hover-bg: rgba(56, 189, 248, 0.08);
+    --navbar-bg: rgba(12, 17, 29, 0.88);
     --accent: #0d9488;
     --accent-hover: #0f766e;
     --accent-text: #2dd4bf;
-    --accent2: #ea580c;
-    --notice-bg: rgba(45, 212, 191, 0.09);
-    --notice-border: rgba(45, 212, 191, 0.24);
+    --accent2: #38bdf8;
+    --notice-bg: rgba(45, 212, 191, 0.1);
+    --notice-border: rgba(45, 212, 191, 0.25);
     --success-text: #4ade80;
     --success-bg: rgba(34, 197, 94, 0.12);
     --success-border: rgba(34, 197, 94, 0.28);
@@ -95,32 +95,32 @@
     --info-text: #93c5fd;
     --info-bg: rgba(59, 130, 246, 0.12);
     --info-border: rgba(59, 130, 246, 0.28);
-    --link-color: #2dd4bf;
-    --backdrop-bg: rgba(0, 0, 0, 0.7);
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
-    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
-    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.46);
+    --link-color: #38bdf8;
+    --backdrop-bg: rgba(2, 6, 23, 0.72);
+    --shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.35);
+    --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.45);
+    --shadow-lg: 0 16px 40px rgba(2, 6, 23, 0.6);
   }
 }
 
 /* Explicit dark theme override */
 :root[data-theme="dark"] {
-  --bg: #131210;
-  --card: #1c1b18;
-  --card2: #25231f;
-  --text: #f4f1ea;
-  --soft: #cbc5b9;
-  --muted: #969086;
-  --border: #33302a;
-  --divider: rgba(244, 241, 234, 0.08);
-  --hover-bg: rgba(244, 241, 234, 0.06);
-  --navbar-bg: rgba(19, 18, 16, 0.9);
+  --bg: #0c111d;
+  --card: #131b2e;
+  --card2: #1c263e;
+  --text: #f1f5f9;
+  --soft: #cbd5e1;
+  --muted: #94a3b8;
+  --border: #273452;
+  --divider: rgba(241, 245, 249, 0.08);
+  --hover-bg: rgba(56, 189, 248, 0.08);
+  --navbar-bg: rgba(12, 17, 29, 0.88);
   --accent: #0d9488;
   --accent-hover: #0f766e;
   --accent-text: #2dd4bf;
-  --accent2: #ea580c;
-  --notice-bg: rgba(45, 212, 191, 0.09);
-  --notice-border: rgba(45, 212, 191, 0.24);
+  --accent2: #38bdf8;
+  --notice-bg: rgba(45, 212, 191, 0.1);
+  --notice-border: rgba(45, 212, 191, 0.25);
   --success-text: #4ade80;
   --success-bg: rgba(34, 197, 94, 0.12);
   --success-border: rgba(34, 197, 94, 0.28);
@@ -132,11 +132,11 @@
   --info-text: #93c5fd;
   --info-bg: rgba(59, 130, 246, 0.12);
   --info-border: rgba(59, 130, 246, 0.28);
-  --link-color: #2dd4bf;
-  --backdrop-bg: rgba(0, 0, 0, 0.7);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.24);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.46);
+  --link-color: #38bdf8;
+  --backdrop-bg: rgba(2, 6, 23, 0.72);
+  --shadow-sm: 0 2px 8px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 8px 24px rgba(2, 6, 23, 0.45);
+  --shadow-lg: 0 16px 40px rgba(2, 6, 23, 0.6);
 }
 
 * {

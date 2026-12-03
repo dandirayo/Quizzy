@@ -494,6 +494,24 @@ export function saveChatHistory(roomId, payload) {
 
 export function getRecentChatRooms() {
   const allChats = safeJsonParse(localStorage.getItem(LS_CHAT_KEY), {});
+  let mutated = false;
+
+  // Automatically remove legacy Quizzy Bot rooms cached from older sessions
+  for (const [key, room] of Object.entries(allChats)) {
+    const isLegacyBot =
+      room &&
+      (String(room.revealedUsername || '').startsWith('quizzy_bot') ||
+        String(room.revealedName || '').includes('Quizzy Bot'));
+    if (isLegacyBot) {
+      delete allChats[key];
+      mutated = true;
+    }
+  }
+
+  if (mutated) {
+    localStorage.setItem(LS_CHAT_KEY, JSON.stringify(allChats));
+  }
+
   return Object.values(allChats)
     .filter(room => room && room.roomId && Array.isArray(room.messages) && room.messages.length > 0)
     .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));

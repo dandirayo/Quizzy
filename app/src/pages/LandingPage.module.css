@@ -34,17 +34,17 @@
 }
 
 .title {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  font-weight: 400;
-  line-height: 1.08;
+  font-family: var(--font-sans);
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.15;
   margin-bottom: 1.35rem;
   color: var(--text);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 .italicAccent {
-  font-style: italic;
+  font-style: normal;
   color: var(--accent-text);
 }
 
@@ -79,10 +79,11 @@
 
 .sectionTitle {
   text-align: center;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
   margin-bottom: 2.5rem;
-  font-weight: 400;
+  font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--text);
 }
 
