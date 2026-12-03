@@ -1,148 +1,21 @@
 import { safeJsonParse, sanitizeUser } from './helpers';
 import { hashPassword } from './crypto';
+import { COMMUNITY_PERSONAS } from '../data/communityPersonas';
 
 const LS_USERS_KEY = 'quizzy_db_users';
 const LS_RESULTS_KEY = 'quizzy_db_quiz_results';
 const LS_FRIENDSHIPS_KEY = 'quizzy_db_friendships';
 const LS_CHAT_KEY = 'quizzy_db_chat_history';
 
-const PRESET_PROFILES = [
-  {
-    id: 'demo-nadia-intj',
-    username: 'nadia_intj',
-    display_name: 'Nadia Kusuma',
-    email: 'nadia.demo@quizzy.local',
-    gender: 'cewe',
-    bio: 'Suka strategi, buku psikologi, dan ngopi sambil diskusi ide masa depan ☕📚',
-    mbti: 'INTJ',
-    mbtiEmoji: '🏛️',
-    attachment: 'Secure Attachment',
-    attachmentEmoji: '💚',
-    bigfive: 'Openness & Conscientiousness',
-    bigfiveEmoji: '🌟',
-    riasec: 'Investigative',
-    riasecEmoji: '🔬',
-    scores: {
-      mbti: { 'E / I': 76, 'S / N': 82, 'T / F': 74, 'J / P': 80 },
-      attachment: { Anxiety: 28, Avoidance: 35 },
-      bigfive: { Openness: 88, Conscientiousness: 84, Extraversion: 38, Agreeableness: 64, Neuroticism: 32 }
-    }
-  },
-  {
-    id: 'demo-raka-enfp',
-    username: 'raka_enfp',
-    display_name: 'Raka Pratama',
-    email: 'raka.demo@quizzy.local',
-    gender: 'cowo',
-    bio: 'Penjelajah ide spontan, suka musik indie, dan selalu siap kenalan baru 🎸✨',
-    mbti: 'ENFP',
-    mbtiEmoji: '✨',
-    attachment: 'Secure Attachment',
-    attachmentEmoji: '💚',
-    bigfive: 'Openness & Extraversion',
-    bigfiveEmoji: '🎨',
-    riasec: 'Artistic',
-    riasecEmoji: '🎨',
-    scores: {
-      mbti: { 'E / I': 84, 'S / N': 79, 'T / F': 72, 'J / P': 77 },
-      attachment: { Anxiety: 40, Avoidance: 24 },
-      bigfive: { Openness: 92, Conscientiousness: 58, Extraversion: 86, Agreeableness: 81, Neuroticism: 42 }
-    }
-  },
-  {
-    id: 'demo-alya-infj',
-    username: 'alya_infj',
-    display_name: 'Alya Rahma',
-    email: 'alya.demo@quizzy.local',
-    gender: 'cewe',
-    bio: 'Pendengar setia yang hobi menulis jurnal refleksi dan desain UI 🌿✍️',
-    mbti: 'INFJ',
-    mbtiEmoji: '🦉',
-    attachment: 'Anxious-Preoccupied',
-    attachmentEmoji: '💗',
-    bigfive: 'Agreeableness & Openness',
-    bigfiveEmoji: '🌸',
-    riasec: 'Social',
-    riasecEmoji: '🤝',
-    scores: {
-      mbti: { 'E / I': 72, 'S / N': 85, 'T / F': 81, 'J / P': 68 },
-      attachment: { Anxiety: 62, Avoidance: 30 },
-      bigfive: { Openness: 85, Conscientiousness: 74, Extraversion: 44, Agreeableness: 90, Neuroticism: 54 }
-    }
-  },
-  {
-    id: 'demo-bagas-entp',
-    username: 'bagas_entp',
-    display_name: 'Bagas Mahendra',
-    email: 'bagas.demo@quizzy.local',
-    gender: 'cowo',
-    bio: 'Pecinta debat sehat, produk digital, dan plot twist film sci-fi 💡🎬',
-    mbti: 'ENTP',
-    mbtiEmoji: '💡',
-    attachment: 'Dismissive-Avoidant',
-    attachmentEmoji: '🧊',
-    bigfive: 'Openness',
-    bigfiveEmoji: '🚀',
-    riasec: 'Enterprising',
-    riasecEmoji: '💼',
-    scores: {
-      mbti: { 'E / I': 78, 'S / N': 88, 'T / F': 79, 'J / P': 83 },
-      attachment: { Anxiety: 26, Avoidance: 64 },
-      bigfive: { Openness: 91, Conscientiousness: 52, Extraversion: 79, Agreeableness: 58, Neuroticism: 36 }
-    }
-  },
-  {
-    id: 'demo-salsa-isfj',
-    username: 'salsa_isfj',
-    display_name: 'Salsa Oktaviani',
-    email: 'salsa.demo@quizzy.local',
-    gender: 'cewe',
-    bio: 'Suka keteraturan, baking kue di akhir pekan, dan merawat pertemanan hangat 🧁💛',
-    mbti: 'ISFJ',
-    mbtiEmoji: '🛡️',
-    attachment: 'Secure Attachment',
-    attachmentEmoji: '💚',
-    bigfive: 'Conscientiousness & Agreeableness',
-    bigfiveEmoji: '🌼',
-    riasec: 'Conventional',
-    riasecEmoji: '📋',
-    scores: {
-      mbti: { 'E / I': 69, 'S / N': 74, 'T / F': 82, 'J / P': 86 },
-      attachment: { Anxiety: 34, Avoidance: 28 },
-      bigfive: { Openness: 62, Conscientiousness: 91, Extraversion: 46, Agreeableness: 89, Neuroticism: 38 }
-    }
-  },
-  {
-    id: 'demo-dimas-estp',
-    username: 'dimas_estp',
-    display_name: 'Dimas Saputra',
-    email: 'dimas.demo@quizzy.local',
-    gender: 'cowo',
-    bio: 'Tim langsung gas! Hobi lari pagi, fotografi jalanan, dan tantangan baru ⚡📸',
-    mbti: 'ESTP',
-    mbtiEmoji: '⚡',
-    attachment: 'Secure Attachment',
-    attachmentEmoji: '💚',
-    bigfive: 'Extraversion',
-    bigfiveEmoji: '🔥',
-    riasec: 'Realistic',
-    riasecEmoji: '🛠️',
-    scores: {
-      mbti: { 'E / I': 89, 'S / N': 77, 'T / F': 70, 'J / P': 75 },
-      attachment: { Anxiety: 24, Avoidance: 38 },
-      bigfive: { Openness: 71, Conscientiousness: 63, Extraversion: 92, Agreeableness: 68, Neuroticism: 27 }
-    }
-  }
-];
-
-const RANDOM_FIRST_NAMES = ['Fajar', 'Kirana', 'Bima', 'Tiara', 'Reza', 'Naila', 'Galih', 'Putri', 'Ardi', 'Cinta', 'Farhan', 'Laras'];
-const RANDOM_LAST_NAMES = ['Wijaya', 'Santoso', 'Permata', 'Nugroho', 'Lestari', 'Pradipta', 'Hidayat', 'Anggraini', 'Setiawan', 'Azzahra'];
+const RANDOM_FIRST_NAMES = ['Fajar', 'Kirana', 'Taufik', 'Tiara', 'Naila', 'Galih', 'Putri', 'Ardi', 'Cinta', 'Yoga', 'Sinta', 'Dafa'];
+const RANDOM_LAST_NAMES = ['Wijaya', 'Santoso', 'Permata', 'Lestari', 'Pradipta', 'Hidayat', 'Setiawan', 'Azzahra', 'Maulana', 'Pramesti'];
+const RANDOM_CITIES = ['Jakarta', 'Bandung', 'Yogyakarta', 'Surabaya', 'Semarang', 'Malang', 'Bogor', 'Denpasar', 'Makassar'];
 const RANDOM_BIOS = [
-  'Suka ngobrol deep talk sambil dengerin lo-fi 🎧',
-  'Lagi eksplorasi minat karier dan hobi kreatif baru 🚀',
-  'Pecinta kopi susu gula aren & kuis kepribadian ☕🧠',
-  'Suka baca buku pengembangan diri dan jalan sore 🌅',
-  'Senang berteman dengan berbagai tipe MBTI yang unik ✨'
+  'Suka ngobrol santai soal buku, musik, atau cerita harian.',
+  'Lagi nyari referensi minat karier dan hobi baru di akhir pekan.',
+  'Sering nongkrong di kedai kopi lokal sambil baca artikel psikologi.',
+  'Lebih nyaman dengar cerita orang dulu sebelum banyak bicara.',
+  'Senang kenalan sama orang baru yang punya sudut pandang beda.'
 ];
 const MBTI_POOL = [
   { code: 'INTJ', emoji: '🏛️' },
@@ -214,7 +87,7 @@ function buildResultsForProfile(profile) {
       quiz_id: 'riasec',
       dominant_result: profile.riasec,
       dominant_emoji: profile.riasecEmoji,
-      scores: { [profile.riasec]: randInt(78, 94) },
+      scores: { [profile.riasec]: randInt(76, 94) },
       is_public: true,
       taken_at: now
     }
@@ -223,20 +96,20 @@ function buildResultsForProfile(profile) {
 
 export function countDemoProfiles() {
   const users = safeJsonParse(localStorage.getItem(LS_USERS_KEY), []);
-  return users.filter(u => u && String(u.id).startsWith('demo-') && u.username !== 'presenter_quizzy').length;
+  return users.filter(u => u && String(u.id).startsWith('demo-') && u.username !== 'dandi_demo').length;
 }
 
 /**
- * Generates 6 realistic Indonesian demo profiles with full quiz results in localStorage.
- * Idempotent: skips profiles that already exist.
+ * Ensures all 16 community personas (covering all 16 MBTI types) are present in localStorage.
+ * Idempotent: only inserts missing personas without duplicating existing users.
  */
-export async function generateDemoCommunity() {
+export async function ensureCommunityPopulated() {
   const users = safeJsonParse(localStorage.getItem(LS_USERS_KEY), []);
   const results = safeJsonParse(localStorage.getItem(LS_RESULTS_KEY), []);
-  const demoPasswordHash = await hashPassword('quizzy123');
+  const passwordHash = await hashPassword('quizzy123');
   let addedCount = 0;
 
-  for (const preset of PRESET_PROFILES) {
+  for (const preset of COMMUNITY_PERSONAS) {
     const exists = users.some(u => u.id === preset.id || u.username === preset.username);
     if (exists) continue;
 
@@ -247,7 +120,8 @@ export async function generateDemoCommunity() {
       display_name: preset.display_name,
       email: preset.email,
       gender: preset.gender,
-      password: demoPasswordHash,
+      city: preset.city,
+      password: passwordHash,
       avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${preset.username}`,
       bio: preset.bio,
       is_demo: true,
@@ -264,26 +138,31 @@ export async function generateDemoCommunity() {
     addedCount++;
   }
 
-  localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
-  localStorage.setItem(LS_RESULTS_KEY, JSON.stringify(results));
+  if (addedCount > 0) {
+    localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
+    localStorage.setItem(LS_RESULTS_KEY, JSON.stringify(results));
+  }
 
   return { addedCount, totalDemo: countDemoProfiles() };
 }
 
+export const generateDemoCommunity = ensureCommunityPopulated;
+
 /**
- * Generates 1 brand new random profile with randomized MBTI, Attachment, Big Five & RIASEC results.
+ * Generates 1 additional random community profile with randomized quiz results.
  */
 export async function generateRandomDemoProfile() {
   const users = safeJsonParse(localStorage.getItem(LS_USERS_KEY), []);
   const results = safeJsonParse(localStorage.getItem(LS_RESULTS_KEY), []);
-  const demoPasswordHash = await hashPassword('quizzy123');
+  const passwordHash = await hashPassword('quizzy123');
 
   const first = RANDOM_FIRST_NAMES[randInt(0, RANDOM_FIRST_NAMES.length - 1)];
   const last = RANDOM_LAST_NAMES[randInt(0, RANDOM_LAST_NAMES.length - 1)];
+  const city = RANDOM_CITIES[randInt(0, RANDOM_CITIES.length - 1)];
   const mbtiChoice = MBTI_POOL[randInt(0, MBTI_POOL.length - 1)];
   const riasecChoice = RIASEC_POOL[randInt(0, RIASEC_POOL.length - 1)];
   const suffix = randInt(10, 99);
-  const username = `${first.toLowerCase()}_${mbtiChoice.code.toLowerCase()}${suffix}`;
+  const username = `${first.toLowerCase()}${last.toLowerCase().slice(0, 3)}${suffix}`;
   const id = `demo-rand-${Date.now()}-${suffix}`;
   const gender = randInt(0, 1) === 0 ? 'cewe' : 'cowo';
 
@@ -293,13 +172,14 @@ export async function generateRandomDemoProfile() {
     display_name: `${first} ${last}`,
     email: `${username}@quizzy.local`,
     gender,
-    bio: RANDOM_BIOS[randInt(0, RANDOM_BIOS.length - 1)],
+    city,
+    bio: `Domisili ${city}. ${RANDOM_BIOS[randInt(0, RANDOM_BIOS.length - 1)]}`,
     mbti: mbtiChoice.code,
     mbtiEmoji: mbtiChoice.emoji,
     attachment: 'Secure Attachment',
     attachmentEmoji: '💚',
     bigfive: 'Openness & Agreeableness',
-    bigfiveEmoji: '🌟',
+    bigfiveEmoji: '🧭',
     riasec: riasecChoice.label,
     riasecEmoji: riasecChoice.emoji,
     scores: {
@@ -327,7 +207,8 @@ export async function generateRandomDemoProfile() {
     display_name: profile.display_name,
     email: profile.email,
     gender: profile.gender,
-    password: demoPasswordHash,
+    city: profile.city,
+    password: passwordHash,
     avatar_url: `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile.username}`,
     bio: profile.bio,
     is_demo: true,
@@ -336,8 +217,7 @@ export async function generateRandomDemoProfile() {
   };
 
   users.unshift(userRecord);
-  const generatedResults = buildResultsForProfile(profile);
-  results.unshift(...generatedResults);
+  results.unshift(...buildResultsForProfile(profile));
 
   localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
   localStorage.setItem(LS_RESULTS_KEY, JSON.stringify(results));
@@ -346,27 +226,29 @@ export async function generateRandomDemoProfile() {
 }
 
 /**
- * Ensures the quick presenter account exists in localStorage (with sample quiz results)
- * so the presenter can log in with 1 click during a demo.
+ * Ensures a quick local account with starter friends and quiz results exists for fast walkthroughs.
  */
 export async function ensurePresenterDemoAccount() {
+  await ensureCommunityPopulated();
   const users = safeJsonParse(localStorage.getItem(LS_USERS_KEY), []);
   const results = safeJsonParse(localStorage.getItem(LS_RESULTS_KEY), []);
+  const friendships = safeJsonParse(localStorage.getItem(LS_FRIENDSHIPS_KEY), []);
   const presenterId = 'demo-presenter-main';
-  let presenter = users.find(u => u.id === presenterId || u.username === 'presenter_quizzy');
+  let presenter = users.find(u => u.id === presenterId || u.username === 'dandi_demo');
 
   if (!presenter) {
     const now = new Date().toISOString();
     const passwordHash = await hashPassword('quizzy123');
     presenter = {
       id: presenterId,
-      username: 'presenter_quizzy',
-      display_name: 'Presenter Quizzy',
-      email: 'presenter@quizzy.local',
+      username: 'dandi_demo',
+      display_name: 'Dandi Rayo',
+      email: 'dandi@quizzy.local',
       gender: 'cowo',
+      city: 'Jakarta',
       password: passwordHash,
-      avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=presenter_quizzy',
-      bio: 'Akun demo presentasi Quizzy — siap eksplorasi profil & chat bareng! 🚀',
+      avatar_url: 'https://api.dicebear.com/7.x/avataaars/svg?seed=dandi_demo',
+      bio: 'Lagi eksplorasi kuis kepribadian dan kenal teman baru di Quizzy.',
       is_demo: true,
       created_at: now,
       updated_at: now
@@ -380,7 +262,7 @@ export async function ensurePresenterDemoAccount() {
       attachment: 'Secure Attachment',
       attachmentEmoji: '💚',
       bigfive: 'Openness & Extraversion',
-      bigfiveEmoji: '✨',
+      bigfiveEmoji: '🧭',
       riasec: 'Social',
       riasecEmoji: '🤝',
       scores: {
@@ -391,17 +273,32 @@ export async function ensurePresenterDemoAccount() {
     });
     results.unshift(...starterResults);
 
+    // Connect 3 starter friends so Friends tab is immediately populated
+    const starterFriendIds = ['demo-nadia-intj', 'demo-raka-enfp', 'demo-alya-infj'];
+    for (const fid of starterFriendIds) {
+      const already = friendships.some(
+        f => (f.requester_id === presenterId && f.addressee_id === fid) || (f.requester_id === fid && f.addressee_id === presenterId)
+      );
+      if (!already) {
+        friendships.push({
+          id: `friendship-starter-${fid}`,
+          requester_id: presenterId,
+          addressee_id: fid,
+          status: 'accepted',
+          created_at: now,
+          updated_at: now
+        });
+      }
+    }
+
     localStorage.setItem(LS_USERS_KEY, JSON.stringify(users));
     localStorage.setItem(LS_RESULTS_KEY, JSON.stringify(results));
+    localStorage.setItem(LS_FRIENDSHIPS_KEY, JSON.stringify(friendships));
   }
 
-  return { emailOrUsername: 'presenter_quizzy', password: 'quizzy123', user: sanitizeUser(presenter) };
+  return { emailOrUsername: 'dandi_demo', password: 'quizzy123', user: sanitizeUser(presenter) };
 }
 
-/**
- * Removes all generated demo profiles (except currently logged-in presenter if active),
- * their quiz results, friendships, and demo chat histories.
- */
 export function clearDemoData(keepUserId = null) {
   const users = safeJsonParse(localStorage.getItem(LS_USERS_KEY), []);
   const removedIds = new Set(
@@ -410,8 +307,10 @@ export function clearDemoData(keepUserId = null) {
       .map(u => u.id)
   );
 
-  const remainingUsers = users.filter(u => !removedIds.has(u.id));
-  localStorage.setItem(LS_USERS_KEY, JSON.stringify(remainingUsers));
+  localStorage.setItem(
+    LS_USERS_KEY,
+    JSON.stringify(users.filter(u => !removedIds.has(u.id)))
+  );
 
   const results = safeJsonParse(localStorage.getItem(LS_RESULTS_KEY), []);
   localStorage.setItem(
@@ -429,8 +328,6 @@ export function clearDemoData(keepUserId = null) {
     )
   );
 
-  // Clear local chat history cache as well
   localStorage.removeItem(LS_CHAT_KEY);
-
   return removedIds.size;
 }

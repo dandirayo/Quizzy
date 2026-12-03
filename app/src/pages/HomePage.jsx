@@ -19,12 +19,12 @@ const HomePage = () => {
       <section className={styles.hero}>
         <div className={styles.heroTitleRow}>
           <h1 className={styles.title}>
-            Quizzy &mdash; <span className={styles.gradientText}>Kenali Dirimu</span>
+            Kenali dirimu lewat <span className={styles.gradientText}>kuis psikologi</span>
           </h1>
         </div>
         
         <p className={styles.subtitle}>
-          Temukan sisi-sisi menarik dari kepribadianmu melalui kuis interaktif yang seru dan reflektif.
+          Pilih kuis kepribadian yang ingin kamu kerjakan, lihat rincian skor tiap dimensi, dan simpan ke kartu profilmu.
         </p>
       </section>
 

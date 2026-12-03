@@ -58,12 +58,12 @@ export default function MiniGamesPage() {
       </div>
 
       <header className={`${styles.header} fade-up`}>
-        <div className={styles.badge}>🎮 Aktivitas Reflektif & Interaktif</div>
+        <div className={styles.badge}>Aktivitas Singkat</div>
         <h1 className={styles.title}>
           Mini Games <span className={styles.gradientText}>Quizzy</span>
         </h1>
         <p className={styles.subtitle}>
-          Eksplorasi sisi-sisi dirimu lewat game interaktif yang ringan, reflektif, dan seru untuk dimainkan kapan saja.
+          Empat permainan singkat untuk menguji insting, membaca pola kebiasaan orang lain, dan melihat pilihan komunitas.
         </p>
       </header>
 

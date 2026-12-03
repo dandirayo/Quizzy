@@ -1,6 +1,7 @@
 import { createContext, useState, useContext, useEffect } from 'react';
 import { supabase, isSupabaseConfigured } from '../services/supabase';
 import { getUserProfile, saveUserQuizResult, initLocalDb } from '../services/db';
+import { ensureCommunityPopulated } from '../utils/demoGenerator';
 import { QUIZ_CATALOG } from '../data/quizCatalog';
 import { hashPassword, verifyPassword } from '../utils/crypto';
 import { safeJsonParse, sanitizeUser } from '../utils/helpers';
@@ -98,6 +99,9 @@ export const AuthProvider = ({ children }) => {
         if (mounted) setLoading(false);
         return () => subscription.unsubscribe();
       } else {
+        // Ensure local community personas are ready in browser storage
+        await ensureCommunityPopulated();
+
         // Local mode session check with safe sanitization
         const stored = localStorage.getItem(ACTIVE_USER_KEY);
         if (stored) {

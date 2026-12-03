@@ -1,64 +1,53 @@
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
 import {
   getUserProfile,
   getUserQuizResults,
   getChatHistory,
   saveChatHistory,
-  clearChatHistory
+  clearChatHistory,
+  sendFriendRequest
 } from '../services/db';
+import { ensureCommunityPopulated } from '../utils/demoGenerator';
+import {
+  resolvePersona,
+  getOpeningMessage,
+  generateHumanReply,
+  getTypingDelayMs
+} from '../utils/humanChatEngine';
 import styles from './ChatRoomPage.module.css';
 
-function buildContextualReply(userText, partnerMbti, partnerName) {
-  const lower = userText.toLowerCase();
-
-  if (/(halo|hai|hi|hey|pagi|siang|sore|malam|kenalan|assalam)/.test(lower)) {
-    return `Hai juga! Senang bisa ngobrol di Quizzy 👋 Aku ${partnerName} (${partnerMbti}). Kamu lagi eksplorasi kuis apa hari ini?`;
-  }
-  if (/(mbti|tipe|kepribadian|introvert|extrovert)/.test(lower)) {
-    return `Sebagai seorang ${partnerMbti}, aku ngerasa tes MBTI di Quizzy lumayan akurat banget menggambarkan cara aku mikir dan bersosialisasi. Kamu tipe apa nih?`;
-  }
-  if (/(kuis|quiz|tes|big five|riasec|attachment|game|dilema|swipe)/.test(lower)) {
-    return `Aku paling suka Tes MBTI sama Mini Games Dilema Harian! Seru banget lihat persentase pilihan orang lain. Kamu sudah coba Bandingkan Hasil di halaman profilku belum?`;
-  }
-  if (/(banding|compare|cocok|kecocokan)/.test(lower)) {
-    return `Yuk bandingin hasil kepribadian kita! Klik aja profilku terus pilih tombol "Bandingkan Hasil", penasaran skor kecocokan kita berapa persen 😄`;
-  }
-  if (/(hobi|suka|kopi|musik|buku|film|kerja|kuliah)/.test(lower)) {
-    return `Menarik banget! Sebagai ${partnerMbti}, aku juga sering butuh ruang buat eksplorasi hobi yang bikin pikiran tetap fresh. Cerita lebih banyak dong!`;
-  }
-
-  const genericByTrait = [
-    `Setuju banget! Sebagai ${partnerMbti}, sudut pandangmu itu bikin aku mikir lebih dalam.`,
-    `Haha iya bener juga ya! Ngobrol kayak gini bikin makin kenal pola pikir orang lain.`,
-    `Menarik tuh! Kalau menurutmu, bagian kepribadian mana yang paling menonjol dari dirimu sekarang?`,
-    `Wah keren, aku baru kepikiran dari sisi itu. Kapan-kapan kita coba main Mini Games bareng juga yuk!`
-  ];
-  return genericByTrait[Math.floor(Math.random() * genericByTrait.length)];
-}
-
 export default function ChatRoomPage() {
-  const { roomId = 'sim-default' } = useParams();
+  const { roomId = 'chat-default' } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const { user } = useAuth();
 
   const isDirectChat = roomId.startsWith('dm-');
   const dmUsername = isDirectChat ? roomId.slice(3) : null;
 
   const savedRoom = getChatHistory(roomId);
+  const fallbackPersona = resolvePersona(
+    location.state?.revealedUsername || savedRoom?.revealedUsername || dmUsername,
+    location.state?.partnerMbti || savedRoom?.partnerMbti
+  );
 
   const [partnerInfo, setPartnerInfo] = useState(() => ({
-    mbti: location.state?.partnerMbti || savedRoom?.partnerMbti || 'INTJ',
-    anonName: location.state?.partnerName || savedRoom?.partnerName || 'Anonim',
-    revealedName: location.state?.revealedName || savedRoom?.revealedName || (dmUsername ? dmUsername : 'Quizzy Bot'),
-    revealedUsername: location.state?.revealedUsername || savedRoom?.revealedUsername || dmUsername || 'quizzy_bot',
-    revealedAvatar: location.state?.revealedAvatar || savedRoom?.revealedAvatar || '🤖',
-    hasLocalProfile: Boolean(isDirectChat || location.state?.hasLocalProfile || savedRoom?.hasLocalProfile)
+    id: location.state?.partnerId || savedRoom?.partnerId || fallbackPersona.id,
+    mbti: location.state?.partnerMbti || savedRoom?.partnerMbti || fallbackPersona.mbti,
+    anonName: location.state?.partnerName || savedRoom?.partnerName || `Anonim (${fallbackPersona.mbti})`,
+    revealedName: location.state?.revealedName || savedRoom?.revealedName || fallbackPersona.display_name,
+    revealedUsername: location.state?.revealedUsername || savedRoom?.revealedUsername || fallbackPersona.username,
+    revealedAvatar: location.state?.revealedAvatar || savedRoom?.revealedAvatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${fallbackPersona.username}`,
+    city: fallbackPersona.city || '',
+    hasLocalProfile: true
   }));
 
   const [hasRevealed, setHasRevealed] = useState(() => Boolean(isDirectChat || savedRoom?.partnerRevealed));
   const [partnerRevealed, setPartnerRevealed] = useState(() => Boolean(isDirectChat || savedRoom?.partnerRevealed));
   const [isTyping, setIsTyping] = useState(false);
+  const [friendAdded, setFriendAdded] = useState(false);
 
   const [messages, setMessages] = useState(() => {
     if (savedRoom?.messages?.length > 0) {
@@ -69,7 +58,7 @@ export default function ChatRoomPage() {
         {
           id: 1,
           sender: 'system',
-          text: `Ruang obrolan langsung dengan @${dmUsername}. Riwayat chat tersimpan otomatis di browser ini 💾`
+          text: `Obrolan langsung dengan @${dmUsername}. Riwayat percakapan tersimpan di browser ini.`
         }
       ];
     }
@@ -77,41 +66,71 @@ export default function ChatRoomPage() {
       {
         id: 1,
         sender: 'system',
-        text: `Kamu terhubung dengan seorang ${location.state?.partnerMbti || 'INTJ'}! Mulai ngobrol 👋`
+        text: `Kamu terhubung dengan seorang ${location.state?.partnerMbti || fallbackPersona.mbti}.`
       }
     ];
   });
 
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef(null);
+  const openerSentRef = useRef(Boolean(savedRoom?.messages?.length > 1));
 
-  // Resolve real profile & MBTI for Direct Chat (dm-<username>)
+  // Resolve real profile & MBTI from local DB
   useEffect(() => {
-    if (!isDirectChat || !dmUsername) return;
     let active = true;
     (async () => {
-      const profile = await getUserProfile(dmUsername);
+      await ensureCommunityPopulated();
+      const lookupUsername = isDirectChat ? dmUsername : partnerInfo.revealedUsername;
+      if (!lookupUsername) return;
+      const profile = await getUserProfile(lookupUsername);
       if (!profile || !active) return;
       const results = await getUserQuizResults(profile.id);
       const mbtiRes = results.find(r => r.quiz_id === 'mbti');
-      const mbtiCode = mbtiRes?.dominant_result || 'MBTI';
+      const mbtiCode = mbtiRes?.dominant_result || partnerInfo.mbti;
+      const personaMeta = resolvePersona(profile.username, mbtiCode);
       if (!active) return;
-      setPartnerInfo({
+      setPartnerInfo(prev => ({
+        ...prev,
+        id: profile.id,
         mbti: mbtiCode,
-        anonName: profile.display_name,
+        anonName: isDirectChat ? profile.display_name : `Anonim (${mbtiCode})`,
         revealedName: profile.display_name,
         revealedUsername: profile.username,
-        revealedAvatar: profile.avatar_url || '🤖',
+        revealedAvatar: profile.avatar_url || `https://api.dicebear.com/7.x/avataaars/svg?seed=${profile.username}`,
+        city: profile.city || personaMeta?.city || '',
         hasLocalProfile: true
-      });
+      }));
     })();
     return () => { active = false; };
   }, [isDirectChat, dmUsername]);
+
+  // Send a natural human opening message shortly after joining a fresh Blind Chat room
+  useEffect(() => {
+    if (isDirectChat || openerSentRef.current) return;
+    openerSentRef.current = true;
+    const persona = resolvePersona(partnerInfo.revealedUsername, partnerInfo.mbti);
+    const opener = getOpeningMessage(persona);
+
+    const typingTimer = setTimeout(() => setIsTyping(true), 450);
+    const msgTimer = setTimeout(() => {
+      setIsTyping(false);
+      setMessages(prev => {
+        if (prev.length > 1) return prev;
+        return [...prev, { id: Date.now(), sender: 'partner', text: opener }];
+      });
+    }, 1500);
+
+    return () => {
+      clearTimeout(typingTimer);
+      clearTimeout(msgTimer);
+    };
+  }, [isDirectChat, partnerInfo.revealedUsername, partnerInfo.mbti]);
 
   // Persist messages & room metadata to browser localStorage
   useEffect(() => {
     saveChatHistory(roomId, {
       isDirectChat,
+      partnerId: partnerInfo.id,
       partnerMbti: partnerInfo.mbti,
       partnerName: partnerInfo.anonName,
       revealedName: partnerInfo.revealedName,
@@ -123,7 +142,6 @@ export default function ChatRoomPage() {
     });
   }, [roomId, isDirectChat, partnerInfo, partnerRevealed, messages]);
 
-  // Auto scroll ke bawah
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isTyping]);
@@ -134,14 +152,22 @@ export default function ChatRoomPage() {
     if (!trimmed) return;
 
     const newMsg = { id: Date.now(), sender: 'me', text: trimmed };
-    setMessages(prev => [...prev, newMsg]);
+    const updatedMessages = [...messages, newMsg];
+    setMessages(updatedMessages);
     setInputValue('');
     setIsTyping(true);
 
-    const delay = 900 + Math.random() * 1100;
+    const replyText = generateHumanReply({
+      userText: trimmed,
+      partnerMbti: partnerInfo.mbti,
+      partnerUsername: partnerInfo.revealedUsername,
+      partnerName: partnerInfo.revealedName,
+      isRevealed: partnerRevealed,
+      previousMessages: updatedMessages
+    });
+
+    const delay = getTypingDelayMs(replyText);
     setTimeout(() => {
-      const replyName = partnerRevealed ? partnerInfo.revealedName : 'partner Blind Chat-mu';
-      const replyText = buildContextualReply(trimmed, partnerInfo.mbti, replyName);
       setIsTyping(false);
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'partner', text: replyText }]);
     }, delay);
@@ -153,17 +179,37 @@ export default function ChatRoomPage() {
     setMessages(prev => [...prev, {
       id: Date.now(),
       sender: 'system',
-      text: 'Kamu meminta untuk mengungkap identitas.'
+      text: 'Kamu mengajak saling membuka kartu profil.'
     }]);
 
     setTimeout(() => {
       setPartnerRevealed(true);
+      const citySuffix = partnerInfo.city ? ` dari ${partnerInfo.city}` : '';
       setMessages(prev => [...prev, {
         id: Date.now() + 1,
         sender: 'system',
-        text: `🎉 Identitas terungkap! Lawan bicaramu adalah "${partnerInfo.revealedName}" (@${partnerInfo.revealedUsername}) — ${partnerInfo.mbti}.`
+        text: `Kartu terbuka. Lawan bicaramu adalah ${partnerInfo.revealedName} (@${partnerInfo.revealedUsername})${citySuffix} — ${partnerInfo.mbti}.`
+      }, {
+        id: Date.now() + 2,
+        sender: 'partner',
+        text: `Akhirnya kelihatan juga nih! Salam kenal ya, aku ${partnerInfo.revealedName.split(' ')[0]}. Kalau mau cek hasil kuis atau bandingin kecocokan, buka aja profilku di atas.`
       }]);
-    }, 1500);
+    }, 1300);
+  };
+
+  const handleAddFriend = async () => {
+    if (!user || !partnerInfo.id || friendAdded) return;
+    try {
+      await sendFriendRequest(user.id, partnerInfo.id);
+      setFriendAdded(true);
+      setMessages(prev => [...prev, {
+        id: Date.now(),
+        sender: 'system',
+        text: `Kamu dan ${partnerInfo.revealedName} sekarang sudah berteman.`
+      }]);
+    } catch {
+      setFriendAdded(true);
+    }
   };
 
   const handleClearChat = () => {
@@ -174,8 +220,8 @@ export default function ChatRoomPage() {
         id: Date.now(),
         sender: 'system',
         text: isDirectChat
-          ? `Riwayat dibersihkan. Mulai obrolan baru dengan ${partnerInfo.revealedName} 👋`
-          : `Riwayat dibersihkan. Lanjutkan obrolan dengan ${partnerInfo.mbti} 👋`
+          ? `Riwayat dibersihkan. Mulai obrolan baru dengan ${partnerInfo.revealedName}.`
+          : `Riwayat dibersihkan. Lanjutkan obrolan dengan ${partnerInfo.mbti}.`
       }
     ]);
   };
@@ -185,14 +231,18 @@ export default function ChatRoomPage() {
   };
 
   const displayPartnerName = partnerRevealed
-    ? `${partnerInfo.revealedName} (@${partnerInfo.revealedUsername})`
+    ? `${partnerInfo.revealedName}`
     : partnerInfo.anonName;
 
   const isAvatarUrl = partnerRevealed && typeof partnerInfo.revealedAvatar === 'string' && partnerInfo.revealedAvatar.startsWith('http');
 
   const renderAvatar = (size = 'header') => {
     if (!partnerRevealed) {
-      return <div className={size === 'header' ? styles.partnerAvatar : styles.messageAvatar}>👻</div>;
+      return (
+        <div className={size === 'header' ? styles.partnerAvatarAnon : styles.messageAvatarAnon} aria-hidden="true">
+          ?
+        </div>
+      );
     }
     if (isAvatarUrl) {
       return (
@@ -220,15 +270,27 @@ export default function ChatRoomPage() {
           {renderAvatar('header')}
           <div className={styles.partnerInfo}>
             <div className={styles.partnerName}>{displayPartnerName}</div>
-            <div className={styles.partnerMbti}>{partnerInfo.mbti}</div>
+            <div className={styles.partnerMetaRow}>
+              <span className={styles.partnerMbti}>{partnerInfo.mbti}</span>
+              {partnerRevealed && (
+                <span className={styles.partnerHandle}>@{partnerInfo.revealedUsername}</span>
+              )}
+            </div>
           </div>
         </div>
 
         <div className={styles.headerRight}>
-          {partnerRevealed && partnerInfo.hasLocalProfile ? (
-            <Link to={`/profile/${partnerInfo.revealedUsername}`} className={styles.btnProfileLink}>
-              📇 Profil
-            </Link>
+          {partnerRevealed ? (
+            <>
+              <Link to={`/profile/${partnerInfo.revealedUsername}`} className={styles.btnProfileLink}>
+                Lihat profil
+              </Link>
+              {user && !isDirectChat && !friendAdded && (
+                <button type="button" onClick={handleAddFriend} className={styles.btnAddSmall}>
+                  + Teman
+                </button>
+              )}
+            </>
           ) : (
             <button
               type="button"
@@ -236,17 +298,22 @@ export default function ChatRoomPage() {
               onClick={handleReveal}
               disabled={hasRevealed}
             >
-              {partnerRevealed ? '🎭 Terungkap' : (hasRevealed ? '⏳ Menunggu...' : '🎭 Reveal')}
+              {hasRevealed ? 'Membuka…' : 'Buka kartu'}
             </button>
           )}
           <button
             type="button"
             className={styles.btnClear}
             onClick={handleClearChat}
-            title="Hapus riwayat chat ini"
-            aria-label="Hapus riwayat chat ini"
+            title="Hapus riwayat chat"
+            aria-label="Hapus riwayat chat"
           >
-            🗑️
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+            </svg>
           </button>
         </div>
       </header>
@@ -277,7 +344,7 @@ export default function ChatRoomPage() {
           <div className={`${styles.messageWrapper} ${styles.messageLeft}`}>
             {renderAvatar('msg')}
             <div className={`${styles.messageBubble} ${styles.bubblePartner} ${styles.typingBubble}`}>
-              Sedang mengetik...
+              Sedang mengetik…
             </div>
           </div>
         )}
@@ -289,7 +356,7 @@ export default function ChatRoomPage() {
         <input
           type="text"
           className={styles.inputField}
-          placeholder={`Kirim pesan ke ${partnerRevealed ? partnerInfo.revealedName : 'partner anonim'}...`}
+          placeholder={`Tulis pesan untuk ${partnerRevealed ? partnerInfo.revealedName.split(' ')[0] : 'lawan bicaramu'}…`}
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           autoComplete="off"
@@ -300,7 +367,10 @@ export default function ChatRoomPage() {
           disabled={!inputValue.trim()}
           aria-label="Kirim pesan"
         >
-          ➤
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13" />
+            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+          </svg>
         </button>
       </form>
     </div>

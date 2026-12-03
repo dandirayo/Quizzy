@@ -61,18 +61,17 @@
 }
 
 .title {
+  font-family: var(--font-display);
   font-size: var(--text-hero);
-  font-weight: 800;
-  line-height: 1.18;
+  font-weight: 400;
+  line-height: 1.12;
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .gradientText {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-style: italic;
+  color: var(--accent-text);
 }
 
 .subtitle {
@@ -157,10 +156,10 @@
 }
 
 .activeTab {
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
-  color: #fff;
-  border-color: transparent;
-  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.35);
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
 }
 
 .activeTab:hover {

@@ -26,7 +26,7 @@ function applySchemeToDOM(override, resolved) {
 
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
   if (metaThemeColor) {
-    metaThemeColor.setAttribute('content', resolved === 'light' ? '#f5f6fb' : '#0f0f1a');
+    metaThemeColor.setAttribute('content', resolved === 'light' ? '#faf8f5' : '#131210');
   }
 }
 

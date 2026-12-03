@@ -58,10 +58,9 @@ const LoginPage = () => {
     <div className={styles.container}>
       <div className={`card ${styles.loginCard} fade-up`}>
         <div className={styles.header}>
-          <div className={styles.icon}>🧠</div>
           <h1 className={styles.title}>Masuk ke Quizzy</h1>
           <p className={styles.subtitle}>
-            Buka Kartu Identitas Psikologismu dan hubungkan profil dengan teman!
+            Akses kartu profil, riwayat kuis, dan daftar temanmu.
           </p>
         </div>
 
@@ -106,7 +105,7 @@ const LoginPage = () => {
           </div>
 
           <button type="submit" className={`btn btn-primary ${styles.submitBtn}`} disabled={loading}>
-            {loading ? 'Memproses Masuk...' : 'Masuk ke Akun 🚀'}
+            {loading ? 'Memproses…' : 'Masuk'}
           </button>
         </form>
 
@@ -122,11 +121,10 @@ const LoginPage = () => {
         {!storageMode.isCloud && (
           <div className={styles.demoSection}>
             <div className={styles.demoHeader}>
-              <span className={styles.demoIcon}>🎭</span>
               <div>
-                <div className={styles.demoTitle}>Mode Demo Presentasi (Cache Browser)</div>
+                <div className={styles.demoTitle}>Coba langsung dengan akun contoh</div>
                 <div className={styles.demoSubtitle}>
-                  Masuk 1-klik sebagai @presenter_quizzy lengkap dengan profil komunitas demo & hasil kuis.
+                  Masuk sebagai @dandi_demo dengan daftar teman dan hasil kuis yang sudah terisi.
                 </div>
               </div>
             </div>
@@ -137,7 +135,7 @@ const LoginPage = () => {
               style={{ width: '100%' }}
               disabled={loading || demoLoading}
             >
-              {demoLoading ? 'Menyiapkan Data Demo...' : '🚀 Masuk Cepat & Generate Demo'}
+              {demoLoading ? 'Menyiapkan akun…' : 'Masuk sebagai @dandi_demo'}
             </button>
           </div>
         )}
@@ -145,7 +143,7 @@ const LoginPage = () => {
         <p className={styles.registerPrompt}>
           Belum punya akun?{' '}
           <Link to="/register" className={styles.registerLink}>
-            Daftar Akun Baru di sini ✨
+            Daftar akun baru
           </Link>
         </p>
       </div>

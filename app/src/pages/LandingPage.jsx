@@ -8,12 +8,11 @@ export default function LandingPage() {
   if (loading) {
     return (
       <div className={styles.container} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '60vh' }}>
-        <div style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>Memuat Quizzy...</div>
+        <div style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>Memuat Quizzy…</div>
       </div>
     );
   }
 
-  // If already logged in, skip landing page and go to dashboard
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
   }
@@ -23,23 +22,22 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className={styles.hero}>
         <div className={`${styles.heroContent} fade-up`}>
-          <div className={styles.badge}>✨ Temukan Potensi Aslimu</div>
+          <div className={styles.eyebrow}>Kuis Psikologi dan Refleksi Diri</div>
           <h1 className={styles.title}>
-            Bukan Sekadar Kuis,<br />
-            Ini <span className={styles.gradientText}>DNA Psikologismu</span>
+            Kenali pola pikirmu lewat <span className={styles.italicAccent}>tes kepribadian</span> yang ringkas.
           </h1>
           <p className={styles.subtitle}>
-            Jelajahi berbagai tes kepribadian berstandar psikologi, temukan teman dengan *vibe* yang cocok, dan bangun Kartu Identitas Psikologismu sekarang.
+            Kerjakan tes MBTI, Attachment Style, Big Five, dan RIASEC dalam beberapa menit. Simpan hasilnya di kartu profil, bandingkan kecocokan dengan teman, atau mulai obrolan di Blind Chat.
           </p>
           <div className={styles.ctaGroup}>
             <Link to="/register" className={`btn btn-primary ${styles.ctaBtn}`}>
-              Buat Akun Baru ✨
+              Buat akun
             </Link>
             <Link to="/login" className={`btn btn-secondary ${styles.ctaBtn}`}>
-              Masuk ke Akun 🔑
+              Masuk
             </Link>
             <Link to="/dashboard" className={`btn btn-secondary ${styles.ctaBtn}`}>
-              Eksplor Kuis (Mode Tamu) 🧭
+              Coba tanpa akun
             </Link>
           </div>
         </div>
@@ -47,36 +45,36 @@ export default function LandingPage() {
 
       {/* Features Section */}
       <section className={styles.features}>
-        <h2 className={`${styles.sectionTitle} fade-up`}>Kenapa Quizzy?</h2>
+        <h2 className={`${styles.sectionTitle} fade-up`}>Yang bisa kamu lakukan di Quizzy</h2>
         <div className={styles.grid}>
-          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.1s' }}>
-            <div className={styles.featureIcon}>🧠</div>
-            <h3 className={styles.featureTitle}>10+ Kuis Psikologi</h3>
+          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.08s' }}>
+            <div className={styles.featureNum}>01</div>
+            <h3 className={styles.featureTitle}>11 kuis kepribadian</h3>
             <p className={styles.featureDesc}>
-              Mulai dari MBTI, Attachment Style, hingga Big Five. Ketahui kelebihan dan area pertumbuhanmu secara detail.
-            </p>
-          </div>
-          
-          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.2s' }}>
-            <div className={styles.featureIcon}>🤝</div>
-            <h3 className={styles.featureTitle}>Cek Kecocokan</h3>
-            <p className={styles.featureDesc}>
-              Tambahkan teman dan bandingkan DNA Psikologis kalian. Apakah kalian partner yang serasi atau justru saling melengkapi?
+              Mencakup MBTI, Attachment Style, Big Five, hingga kesiapan menikah. Tiap hasil dilengkapi rincian skor per dimensi dan catatan praktis.
             </p>
           </div>
 
-          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.3s' }}>
-            <div className={styles.featureIcon}>🎮</div>
-            <h3 className={styles.featureTitle}>Mini Games Seru</h3>
+          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.16s' }}>
+            <div className={styles.featureNum}>02</div>
+            <h3 className={styles.featureTitle}>Bandingkan hasil dengan teman</h3>
             <p className={styles.featureDesc}>
-              Selesaikan Dilema Harian atau mainkan Swipe Kartu Karakter untuk melihat *vibe* kamu hari ini bersama komunitas.
+              Lihat kartu profil temanmu dan cek seberapa selaras cara kalian mengambil keputusan, berkomunikasi, serta mengelola energi harian.
+            </p>
+          </div>
+
+          <div className={`${styles.featureCard} fade-up`} style={{ animationDelay: '0.24s' }}>
+            <div className={styles.featureNum}>03</div>
+            <h3 className={styles.featureTitle}>Mini games dan Blind Chat</h3>
+            <p className={styles.featureDesc}>
+              Mainkan Dilema Harian, Swipe Kartu Karakter, atau ngobrol anonim berdasarkan tipe MBTI sebelum saling membuka kartu profil.
             </p>
           </div>
         </div>
       </section>
 
       <footer className={styles.footer}>
-        <p>&copy; {new Date().getFullYear()} Quizzy. Dibuat untuk refleksi diri yang lebih menyenangkan.</p>
+        <p>&copy; {new Date().getFullYear()} Quizzy. Ruang refleksi diri dan tes kepribadian berbahasa Indonesia.</p>
       </footer>
     </div>
   );
