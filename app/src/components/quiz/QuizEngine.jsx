@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { QUIZ_CATALOG } from '../../data/quizCatalog';
 import { useAuth } from '../../contexts/AuthContext';
 import { saveUserQuizResult } from '../../services/db';
+import { playCelebrationSound } from '../../utils/sound';
+import ConfettiBurst from '../common/ConfettiBurst';
 import styles from './QuizEngine.module.css';
 
 const LIKERT_OPTIONS = [
@@ -400,10 +402,18 @@ export default function QuizEngine({ quizId, onComplete }) {
     );
   };
 
+  // Play celebration chime when reaching result screen
+  useEffect(() => {
+    if (screen === 'result') {
+      playCelebrationSound();
+    }
+  }, [screen]);
+
   // 3. Screen Result
   const renderResult = () => {
     return (
       <div className={`${styles.screen} ${styles.resultScreen} fade-up`}>
+        <ConfettiBurst />
         <div
           className={styles.resultHeader}
           style={{ background: `linear-gradient(135deg, ${quiz.colors[0]}22, ${quiz.colors[1]}22)` }}

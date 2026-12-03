@@ -82,6 +82,94 @@
   padding: 0 0.5rem;
 }
 
+/* Running Text (Marquee Ticker) */
+.marqueeWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 auto 2rem;
+  padding: 0.55rem 0.75rem 0.55rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+}
+
+.marqueeViewport {
+  flex: 1;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marqueeTrack {
+    animation: marqueeScroll 32s linear infinite;
+  }
+
+  .marqueeWrap:hover .marqueeTrack,
+  .marqueeTrack.marqueePaused {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marqueeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marqueeGroup {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+}
+
+.marqueeItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.marqueeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-grad-end));
+  flex-shrink: 0;
+}
+
+.marqueeToggle {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.marqueeToggle:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
 .exploreSection {
   margin-top: 2rem;
 }
@@ -180,22 +268,119 @@
   flex-direction: column;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   padding: 1.5rem;
   text-decoration: none;
   color: var(--text);
   overflow: hidden;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease,
+    box-shadow 0.26s ease;
+}
+
+.quizCard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.09) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
 }
 
 .quizCard:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
   border-color: var(--accent);
   box-shadow: var(--shadow-lg);
 }
 
+.quizCard:hover::after {
+  transform: translateX(120%);
+}
+
 .quizCard:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
+}
+
+/* Featured Spotlight Card (Most Popular MBTI Quiz) */
+.featuredCard {
+  border: 1.5px solid var(--accent);
+  box-shadow: var(--shadow-md);
+}
+
+@media (min-width: 680px) {
+  .featuredCard {
+    grid-column: span 2;
+    padding: 1.75rem 2rem;
+  }
+
+  .featuredCard .quizTitle {
+    font-size: 1.4rem;
+  }
+
+  .featuredCard .quizDesc {
+    font-size: var(--text-sm);
+    -webkit-line-clamp: 3;
+  }
+}
+
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.popularBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-grad-end) 100%);
+  box-shadow: var(--shadow-sm);
+}
+
+.emoji {
+  font-size: 2.5rem;
+  line-height: 1;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.quizCard:hover .emoji {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+.cardCta {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--accent-text);
+  transition: transform 0.22s ease;
+}
+
+.quizCard:hover .cardCta {
+  transform: translateX(4px);
+}
+
+.featuredCta {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-grad-end) 100%);
+  transition: transform 0.22s ease, filter 0.22s ease;
+}
+
+.featuredCard:hover .featuredCta {
+  transform: translateX(4px);
+  filter: brightness(1.06);
 }
 
 .cardGradient {
@@ -215,11 +400,6 @@
   gap: 0.65rem;
   z-index: 1;
   height: 100%;
-}
-
-.emoji {
-  font-size: 2.5rem;
-  line-height: 1;
 }
 
 .quizTitle {

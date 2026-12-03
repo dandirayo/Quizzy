@@ -64,6 +64,38 @@ export function playClickSound() {
 }
 
 /**
+ * Plays a cheerful 3-note ascending chime (C5 -> E5 -> G5) when completing a quiz.
+ */
+export function playCelebrationSound() {
+  if (!isSoundEnabled()) return;
+  try {
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.08, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.26);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.28);
+    });
+  } catch {
+    // Ignore audio errors on restricted environments
+  }
+}
+
+/**
  * Registers a single global delegated click listener for interactive UI elements.
  * Returns a cleanup function.
  */

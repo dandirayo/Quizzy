@@ -32,6 +32,7 @@
   --navbar-bg: rgba(250, 248, 245, 0.9);
   --accent: #0f766e;
   --accent-hover: #115e59;
+  --accent-grad-end: #0284c7;
   --accent-text: #0f766e;
   --accent2: #c2410c;
   --notice-bg: rgba(15, 118, 110, 0.07);
@@ -80,6 +81,7 @@
     --navbar-bg: rgba(12, 17, 29, 0.88);
     --accent: #0d9488;
     --accent-hover: #0f766e;
+    --accent-grad-end: #0284c7;
     --accent-text: #2dd4bf;
     --accent2: #38bdf8;
     --notice-bg: rgba(45, 212, 191, 0.1);
@@ -117,6 +119,7 @@
   --navbar-bg: rgba(12, 17, 29, 0.88);
   --accent: #0d9488;
   --accent-hover: #0f766e;
+  --accent-grad-end: #0284c7;
   --accent-text: #2dd4bf;
   --accent2: #38bdf8;
   --notice-bg: rgba(45, 212, 191, 0.1);
@@ -211,14 +214,30 @@ input, select, textarea, button {
 }
 
 .btn-primary {
-  background: var(--accent);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-grad-end) 100%);
   color: #ffffff;
   box-shadow: var(--shadow-sm);
 }
 
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
   box-shadow: var(--shadow-md);
+  filter: brightness(1.05);
+}
+
+.btn-primary:hover:not(:disabled)::after {
+  transform: translateX(120%);
 }
 
 .btn-secondary {
